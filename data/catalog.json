@@ -13,7 +13,7 @@
   "tables": {
     "assemblies": {
       "path": "data/assemblies/assemblies.tsv",
-      "rows": 135,
+      "rows": 177,
       "primary_key": "assembly_id",
       "url_columns": [
         "genome_fasta_url",
@@ -107,7 +107,7 @@
     },
     "gwh_assemblies": {
       "path": "data/assemblies/gwh_assemblies.tsv",
-      "rows": 0,
+      "rows": 42,
       "primary_key": "accession",
       "url_columns": [
         "genome_fasta_url",
@@ -116,7 +116,28 @@
         "cds_fasta_url"
       ],
       "description": "Glycine assemblies in China's National Genome Warehouse (GWH, NGDC/CNCB), read from the public GWH API (one GWH \"genome\" id per species, listed in config/sources.yaml). Latest version of each accession only. Many of these exist only in GWH, not in INSDC.\n",
-      "columns": []
+      "columns": [
+        "accession",
+        "assembly_name",
+        "species",
+        "tax_id",
+        "line_name",
+        "pi_number",
+        "assembly_level",
+        "release_date",
+        "bioproject",
+        "biosample",
+        "submitter_organization",
+        "publication",
+        "publication_doi",
+        "metadata_status",
+        "genome_fasta_url",
+        "gff3_url",
+        "protein_fasta_url",
+        "cds_fasta_url",
+        "gwh_url",
+        "gwh_genome_id"
+      ]
     },
     "lis_datasets": {
       "path": "data/lis/lis_datasets.tsv",
@@ -377,7 +398,7 @@
     },
     "lines": {
       "path": "data/lines/lines.tsv",
-      "rows": 14489,
+      "rows": 14492,
       "primary_key": "line_key",
       "url_columns": [],
       "description": "One row per germplasm line (cultivar, landrace, wild accession, PI), grouping assemblies and runs across sources. HEURISTIC: grouping uses PI numbers when present, otherwise normalised names from explicit germplasm fields; spelling variants of the same line may remain separate (extend config/line_aliases.yaml) and distinct lines sharing a name may be merged. Verify before relying on it.\n",

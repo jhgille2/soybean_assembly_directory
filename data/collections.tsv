@@ -1,7 +1,7 @@
 collection	table	rows	description
 gmax_reference_assemblies	assemblies	39	Glycine max current chromosome-level assemblies in NCBI
-all_chromosome_level_assemblies	assemblies	78	Every chromosome-level Glycine assembly from any source (NCBI + LegumeInfo/SoyBase + GWH)
-gsoja_assemblies	assemblies	16	Glycine soja assemblies from any source
+all_chromosome_level_assemblies	assemblies	115	Every chromosome-level Glycine assembly from any source (NCBI + LegumeInfo/SoyBase + GWH)
+gsoja_assemblies	assemblies	22	Glycine soja assemblies from any source
 perennial_glycine_assemblies	assemblies	9	Assemblies of perennial Glycine species (not max or soja)
 lis_soybase_genomes	assemblies	67	Genome assemblies on the LegumeInfo/SoyBase Data Store (includes GWH-only pangenome assemblies)
 lis_annotations	lis_datasets	67	Gene model annotation sets on the LegumeInfo/SoyBase Data Store
@@ -13,4 +13,4 @@ hic_runs	genomic_runs	21	Hi-C runs (scaffolding data)
 pi_wgs_runs	genomic_runs	1508	WGS runs whose sample resolves to a USDA GRIN plant introduction (PI) number
 large_resequencing_projects	bioprojects	42	BioProjects with WGS data for at least 50 distinct samples (population resequencing panels)
 lines_with_assembly_and_reads	lines	54	Lines (germplasm) that have both a genome assembly and WGS reads
-gwh_genomes	assemblies	0	Genome assemblies in China's Genome Warehouse (GWH), many not in INSDC
+gwh_genomes	assemblies	42	Genome assemblies in China's Genome Warehouse (GWH), many not in INSDC
