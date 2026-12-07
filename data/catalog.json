@@ -7,7 +7,8 @@
   "sources": {
     "ncbi_datasets": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/3846/dataset_report",
     "ena_portal": "https://www.ebi.ac.uk/ena/portal/api/search?result=read_run&query=tax_tree(3846)",
-    "lis_datastore": "https://data.legumeinfo.org/Glycine/"
+    "lis_datastore": "https://data.legumeinfo.org/Glycine/",
+    "prepublication": "config/prepublication.yaml"
   },
   "tables": {
     "assemblies": {
@@ -363,7 +364,7 @@
     },
     "lines": {
       "path": "data/lines/lines.tsv",
-      "rows": 14489,
+      "rows": 14550,
       "primary_key": "line_key",
       "url_columns": [],
       "description": "One row per germplasm line (cultivar, landrace, wild accession, PI), grouping assemblies and runs across sources. HEURISTIC: grouping uses PI numbers when present, otherwise normalised names from explicit germplasm fields; spelling variants of the same line may remain separate (extend config/line_aliases.yaml) and distinct lines sharing a name may be merged. Verify before relying on it.\n",
@@ -376,6 +377,8 @@
         "n_assemblies",
         "assembly_ids",
         "n_lis_datasets",
+        "n_prepublication_assemblies",
+        "prepublication_ids",
         "n_wgs_runs",
         "n_wgs_samples",
         "wgs_bases",
@@ -384,6 +387,47 @@
         "bioprojects",
         "biosamples"
       ]
+    },
+    "prepublication_assemblies": {
+      "path": "data/prepublication/prepublication_assemblies.tsv",
+      "rows": 119,
+      "primary_key": "record_id",
+      "url_columns": [],
+      "description": "PRE-PUBLICATION Glycine assemblies shared by labs before formal publication and INSDC deposition, under the provider's own data-use policy (Toronto agreement). Sources are configured in config/prepublication.yaml and listed only when the policy and requested attribution were found; both are copied onto every row. No direct file links are stored: download from landing_page_url, where the policy is shown and must be accepted. Do not publish analyses of these data, or redistribute them, except as the row's policy allows.\n",
+      "columns": [
+        "record_id",
+        "source_key",
+        "release_status",
+        "listed_at_source",
+        "assembly_name",
+        "species",
+        "line_name",
+        "pi_number",
+        "total_length",
+        "contig_n50",
+        "scaffold_n50",
+        "scaffold_l50",
+        "ragtag_reference",
+        "assembly_method",
+        "lab",
+        "institution",
+        "contact",
+        "landing_page_url",
+        "jbrowse_url",
+        "policy_name",
+        "policy_url",
+        "policy_source",
+        "policy_checked",
+        "policy_summary",
+        "requested_attribution",
+        "redistribution_notice",
+        "publication_status",
+        "publication_doi",
+        "insdc_accessions",
+        "first_seen",
+        "last_seen"
+      ],
+      "notice": "PRE-PUBLICATION data released under the providers' own data-use policies (Toronto agreement). Not formally published; read policy_summary and requested_attribution on each row before use."
     }
   }
 }
