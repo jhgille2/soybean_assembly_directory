@@ -247,6 +247,8 @@ tables:
       n_assemblies: "Assemblies (NCBI + LIS rows) for this line."
       assembly_ids: "Their assembly_id values."
       n_lis_datasets: "LIS genome/annotation collections for this line."
+      n_prepublication_assemblies: "Pre-publication assemblies for this line (data/prepublication/; restricted use, see that table)."
+      prepublication_ids: "Their record_id values."
       n_wgs_runs: "WGS runs."
       n_wgs_samples: "Distinct BioSamples with WGS runs."
       wgs_bases: "Total WGS bases (sum over runs)."
@@ -254,3 +256,46 @@ tables:
       n_transcriptomic_runs: "RNA runs."
       bioprojects: "BioProjects with data for this line."
       biosamples: "BioSamples for this line (first 50)."
+
+  prepublication_assemblies:
+    path: data/prepublication/prepublication_assemblies.tsv
+    description: >
+      PRE-PUBLICATION Glycine assemblies shared by labs before formal publication and INSDC deposition,
+      under the provider's own data-use policy (Toronto agreement). Sources are configured in
+      config/prepublication.yaml and listed only when the policy and requested attribution were found;
+      both are copied onto every row. No direct file links are stored: download from landing_page_url,
+      where the policy is shown and must be accepted. Do not publish analyses of these data, or
+      redistribute them, except as the row's policy allows.
+    min_rows: 1
+    columns:
+      record_id: "Primary key. '<source_key>:<assembly_name>'."
+      source_key: "Key of the source in config/prepublication.yaml."
+      release_status: "Always 'pre-publication' while restrictions apply."
+      listed_at_source: "yes if the provider still lists the assembly at the last check; no if it disappeared (withdrawn, renamed or moved to a formal release)."
+      assembly_name: "Provider's assembly name."
+      species: "Binomial."
+      line_name: "Accession / cultivar as given by the provider."
+      pi_number: "Parsed USDA PI number, 'PI 548362' (sub-line suffixes such as '-2' are not kept; see line_name)."
+      total_length: "Assembly length in bp, as reported by the provider."
+      contig_n50: "bp, as reported."
+      scaffold_n50: "bp, as reported."
+      scaffold_l50: "Scaffold L50, as reported."
+      ragtag_reference: "Reference used for RagTag scaffolding, if any."
+      assembly_method: "Assembly approach as reported (e.g. Hifiasm.HiC, Hifiasm.RagTag)."
+      lab: "Releasing lab."
+      institution: "Releasing institution."
+      contact: "Who to contact for permission or collaboration."
+      landing_page_url: "Provider page where the data-use policy is shown and files are downloaded."
+      jbrowse_url: "Provider genome browser, if any."
+      policy_name: "Name of the data-use / release policy."
+      policy_url: "Page where the policy is presented."
+      policy_source: "Exact location the policy text was read from."
+      policy_checked: "Date the policy text was last checked."
+      policy_summary: "Summary of the restrictions (read the full policy at policy_url)."
+      requested_attribution: "How the providers ask to be credited while the data are unpublished."
+      redistribution_notice: "Notice the providers require on any permitted redistribution."
+      publication_status: "unpublished / published. Update when the formal paper appears."
+      publication_doi: "DOI of the formal publication, once available."
+      insdc_accessions: "GenBank / BioProject accessions once deposited (entered by hand; kept across refreshes)."
+      first_seen: "Date this directory first listed the record."
+      last_seen: "Date the record was last seen at the source."

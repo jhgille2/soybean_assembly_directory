@@ -24,6 +24,7 @@ The repository stores **metadata and URLs only**, no sequence data.
 | [`data/runs/other_runs.tsv`](data/runs/other_runs.tsv) | All remaining _Glycine_ runs | ENA |
 | [`data/projects/bioprojects.tsv`](data/projects/bioprojects.tsv) | One row per BioProject, sorted by number of resequenced samples | derived |
 | [`data/lines/lines.tsv`](data/lines/lines.tsv) | One row per line (cultivar / PI), linking its assemblies and runs | derived (heuristic) |
+| [`data/prepublication/prepublication_assemblies.tsv`](data/prepublication/prepublication_assemblies.tsv) | **Pre-publication** assemblies shared before formal release under the providers' data-use policies (restricted use; landing-page links only) | lab release pages listed in [`config/prepublication.yaml`](config/prepublication.yaml) |
 | [`data/collections.tsv`](data/collections.tsv) | Row counts of the named collections in [`config/collections.yaml`](config/collections.yaml) | derived |
 
 Each run row carries the BioProject, BioSample, line name (cultivar / variety /
@@ -69,13 +70,25 @@ The TSVs also open directly in Excel, R (`readr::read_tsv`) or pandas
 1. pulls all _Glycine_ assemblies (taxon 3846, all versions) from NCBI Datasets,
 2. pulls all _Glycine_ run metadata from the ENA Portal API (which includes every SRA and DDBJ run),
 3. crawls the LegumeInfo/SoyBase Data Store and parses each collection's README,
-4. rebuilds the unified assembly, BioProject, line and collection indexes,
-5. validates every table against `schema/tables.yaml`,
+4. re-reads the pre-publication sources in `config/prepublication.yaml`,
+5. rebuilds the unified assembly, BioProject, line and collection indexes,
+6. validates every table against `schema/tables.yaml`,
 
 and commits the result only when a table changed. If one source is down, its
 previous table is kept and the run is marked failed so it shows up in Actions.
 
 Optional: add an `NCBI_API_KEY` repository secret to raise NCBI rate limits.
+
+## Pre-publication releases
+
+Some labs share assemblies before publication under the Toronto agreement. These are
+listed in a separate table, and only when the provider's data-use policy and requested
+attribution were found. Both are copied onto every row. The directory links to the
+provider's landing page, where the policy must be accepted, and stores no direct file
+links. Typical terms: do not publish analyses of the data before the providers' own
+paper, and do not redistribute it without permission. Sources are listed in
+[`config/prepublication.yaml`](config/prepublication.yaml) and checked weekly. A monthly
+review looks for new releases and for formal publications of existing ones.
 
 ## Customising
 

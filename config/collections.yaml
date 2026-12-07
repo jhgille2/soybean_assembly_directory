@@ -9,7 +9,7 @@
 #   column: {nonempty: true} value present
 #
 # Tables: assemblies, genomic_runs, transcriptomic_runs, other_runs, lis_datasets,
-#         bioprojects, lines
+#         bioprojects, lines, prepublication_assemblies
 # The refresh job writes per-collection counts to data/collections.tsv.
 
 collections:
@@ -104,4 +104,18 @@ collections:
     table: lines
     filter:
       n_assemblies: {min: 1}
+      n_wgs_runs: {min: 1}
+
+  salk_glycine_pangenome_prepublication:
+    description: "PRE-PUBLICATION Michael lab (Salk) Glycine pangenome assemblies; restricted use, see policy_summary"
+    table: prepublication_assemblies
+    filter:
+      source_key: salk_michael_glycine_pangenome
+      listed_at_source: "yes"
+
+  lines_with_prepublication_assembly_and_reads:
+    description: "Lines with a pre-publication assembly and public WGS reads"
+    table: lines
+    filter:
+      n_prepublication_assemblies: {min: 1}
       n_wgs_runs: {min: 1}

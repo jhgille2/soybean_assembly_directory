@@ -32,7 +32,7 @@ PROJECT_COLUMNS = [
 ]
 LINE_COLUMNS = [
     "line_key", "line_name", "pi_number", "species", "other_names", "n_assemblies", "assembly_ids",
-    "n_lis_datasets", "n_wgs_runs", "n_wgs_samples", "wgs_bases", "n_genomic_runs",
+    "n_lis_datasets", "n_prepublication_assemblies", "prepublication_ids", "n_wgs_runs", "n_wgs_samples", "wgs_bases", "n_genomic_runs",
     "n_transcriptomic_runs", "bioprojects", "biosamples",
 ]
 EXPLICIT_LINE_FIELDS = {"cultivar", "variety", "strain", "isolate", "ecotype", "bio_material"}
@@ -167,9 +167,9 @@ def build_projects(runs: dict[str, list[dict]], assemblies: list[dict]) -> list[
     return out
 
 
-def build_lines(assemblies, lis, runs, aliases) -> list[dict]:
+def build_lines(assemblies, lis, runs, aliases, prepub=()) -> list[dict]:
     L: dict[str, dict] = defaultdict(lambda: {
-        "names": Counter(), "pi": Counter(), "species": Counter(), "assemblies": set(), "lis": set(),
+        "names": Counter(), "pi": Counter(), "species": Counter(), "assemblies": set(), "lis": set(), "prepub": set(),
         "wgs_runs": 0, "wgs_samples": set(), "wgs_bases": 0, "genomic_runs": 0, "tx_runs": 0,
         "bioprojects": set(), "biosamples": set(),
     })
@@ -202,6 +202,16 @@ def build_lines(assemblies, lis, runs, aliases) -> list[dict]:
         k = keyfor(g["line_name"], g["pi_number"])
         if k:
             L[k]["lis"].add(g["identifier"])
+    for p in prepub:
+        k = keyfor(p["line_name"], p["pi_number"])
+        if not k:
+            continue
+        d = L[k]
+        d["names"][p["line_name"]] += 1
+        if p["pi_number"]:
+            d["pi"][p["pi_number"]] += 1
+        d["species"][p["species"]] += 1
+        d["prepub"].add(p["record_id"])
     for cat in ("genomic", "transcriptomic"):
         for r in runs.get(cat, []):
             explicit = r.get("line_name_source") in EXPLICIT_LINE_FIELDS
@@ -237,7 +247,8 @@ def build_lines(assemblies, lis, runs, aliases) -> list[dict]:
             "species": d["species"].most_common(1)[0][0] if d["species"] else "",
             "other_names": ";".join(names[1:6]),
             "n_assemblies": len(d["assemblies"]), "assembly_ids": ";".join(sorted(d["assemblies"])),
-            "n_lis_datasets": len(d["lis"]), "n_wgs_runs": d["wgs_runs"],
+            "n_lis_datasets": len(d["lis"]), "n_prepublication_assemblies": len(d["prepub"]),
+            "prepublication_ids": ";".join(sorted(d["prepub"])), "n_wgs_runs": d["wgs_runs"],
             "n_wgs_samples": len(d["wgs_samples"] - {"", None}), "wgs_bases": d["wgs_bases"],
             "n_genomic_runs": d["genomic_runs"], "n_transcriptomic_runs": d["tx_runs"],
             "bioprojects": ";".join(sorted(d["bioprojects"])),
@@ -247,7 +258,7 @@ def build_lines(assemblies, lis, runs, aliases) -> list[dict]:
     return out
 
 
-def summary_md(stats: dict, assemblies, projects, collections) -> str:
+def summary_md(stats: dict, assemblies, projects, collections, prepub=()) -> str:
     lines = [
         "# Directory summary",
         "",
@@ -269,6 +280,25 @@ def summary_md(stats: dict, assemblies, projects, collections) -> str:
     for sp in sorted(by):
         lines.append(f"| {sp} | {by[sp]['NCBI']} | {by[sp]['LIS']} |")
     lines += ["", "NCBI counts are current GenBank + RefSeq records (a GCA/GCF pair counts twice).", ""]
+    if prepub:
+        lines += ["## Pre-publication assemblies (restricted use)", "",
+                  "Released before publication under the providers' own data-use policies. They are NOT in INSDC "
+                  "and are listed separately in `data/prepublication/prepublication_assemblies.tsv`. Read each "
+                  "row's `policy_summary` and `requested_attribution` before using them; download only from the "
+                  "provider's landing page.", "",
+                  "| Source | Species | Assemblies | Landing page | Policy |", "|---|---|---:|---|---|"]
+        grp = defaultdict(Counter)
+        meta = {}
+        for p in prepub:
+            if p.get("listed_at_source") == "no":
+                continue
+            grp[p["source_key"]][p["species"]] += 1
+            meta[p["source_key"]] = p
+        for key in sorted(grp):
+            m = meta[key]
+            for sp, n in sorted(grp[key].items()):
+                lines.append(f"| {m['lab']}, {m['institution']} | {sp} | {n} | [link]({m['landing_page_url']}) | {m['policy_name']} |")
+        lines.append("")
     lines += ["## Largest resequencing BioProjects (by WGS samples)", "",
               "| BioProject | WGS samples | WGS runs | Lines w/ PI | Species | Title |", "|---|---:|---:|---:|---|---|"]
     for p in projects[:40]:
@@ -295,7 +325,8 @@ def main() -> None:
     write_tsv(DATA / "assemblies" / "assemblies.tsv", assemblies, ASSEMBLY_COLUMNS)
     projects = build_projects(runs, assemblies)
     write_tsv(DATA / "projects" / "bioprojects.tsv", projects, PROJECT_COLUMNS)
-    lines = build_lines(assemblies, lis, runs, aliases)
+    prepub = read_tsv(DATA / "prepublication" / "prepublication_assemblies.tsv")
+    lines = build_lines(assemblies, lis, runs, aliases, prepub)
     write_tsv(DATA / "lines" / "lines.tsv", lines, LINE_COLUMNS)
 
     colls = []
@@ -317,6 +348,9 @@ def main() -> None:
             "columns": list(rows[0].keys()) if rows else [],
         }
     stats = {"generated": today(), "tables": {t: v["rows"] for t, v in tables.items()}}
+    tables["prepublication_assemblies"]["notice"] = (
+        "PRE-PUBLICATION data released under the providers' own data-use policies (Toronto agreement). "
+        "Not formally published; read policy_summary and requested_attribution on each row before use.")
     write_json(DATA / "catalog.json", {
         "name": "soybean_assembly_directory",
         "description": "Directory of Glycine (soybean and relatives) genome assemblies and sequencing runs with download URLs.",
@@ -327,10 +361,11 @@ def main() -> None:
             "ncbi_datasets": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/3846/dataset_report",
             "ena_portal": "https://www.ebi.ac.uk/ena/portal/api/search?result=read_run&query=tax_tree(3846)",
             "lis_datastore": "https://data.legumeinfo.org/Glycine/",
+            "prepublication": "config/prepublication.yaml",
         },
         "tables": tables,
     })
-    (DATA / "SUMMARY.md").write_text(summary_md(stats, assemblies, projects, colls), encoding="utf-8")
+    (DATA / "SUMMARY.md").write_text(summary_md(stats, assemblies, projects, colls, prepub), encoding="utf-8")
     log.info("indexes built: %s", stats["tables"])
 
 

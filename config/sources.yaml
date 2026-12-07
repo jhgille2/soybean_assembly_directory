@@ -37,3 +37,8 @@ lis_datastore:
   base_url: https://data.legumeinfo.org
   genus_path: /Glycine/
   request_delay_seconds: 0.1
+
+prepublication:
+  # Pre-publication (Toronto agreement) releases; sources and their policies are
+  # listed in config/prepublication.yaml.
+  enabled: true
