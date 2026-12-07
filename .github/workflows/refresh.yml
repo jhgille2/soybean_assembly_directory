@@ -1,0 +1,75 @@
+name: Refresh directory
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"   # every Monday 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated subset of sources to refresh (ncbi,ena,lis). Empty = all."
+        required: false
+        default: ""
+  push:
+    branches: [claude/project-thread-t8ukk9]   # TEMPORARY: builds the initial data on the PR branch
+    paths: [scripts/**, config/**, schema/**, .github/workflows/refresh.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch sources and rebuild indexes
+        id: refresh
+        env:
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}   # optional
+        run: |
+          set +e
+          if [ -n "${{ github.event.inputs.only }}" ]; then
+            python scripts/refresh.py --only "${{ github.event.inputs.only }}"
+          else
+            python scripts/refresh.py
+          fi
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          # Only commit when a data table changed (catalog.json / SUMMARY.md carry a date and always change).
+          if git diff --quiet -- 'data/**/*.tsv' 'data/*.tsv' && [ -z "$(git ls-files --others --exclude-standard data)" ]; then
+            echo "No data changes."
+            exit 0
+          fi
+          git add data
+          git commit -m "Refresh directory data ($(date -u +%Y-%m-%d))"
+          for i in 1 2 3 4; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep $((i * 15))
+          done
+          {
+            echo "### Directory refreshed"
+            echo
+            git show --stat --format="%s" HEAD | tail -n 20
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail if a source failed
+        if: steps.refresh.outputs.status != '0'
+        run: |
+          echo "refresh.py exited with ${{ steps.refresh.outputs.status }}; see the log above. Tables from failed sources were left unchanged."
+          exit 1

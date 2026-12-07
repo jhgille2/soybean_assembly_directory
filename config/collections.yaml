@@ -1,0 +1,107 @@
+# Named collections: reusable filters over the directory tables.
+# Resolve one with:   python scripts/sbdir.py collection <name>
+#
+# Filter syntax (all conditions are ANDed):
+#   column: value            exact match (case-insensitive)
+#   column: [v1, v2]         any of
+#   column: {regex: "..."}   Python regex search (case-insensitive)
+#   column: {min: n}         numeric >= n   (also {max: n})
+#   column: {nonempty: true} value present
+#
+# Tables: assemblies, genomic_runs, transcriptomic_runs, other_runs, lis_datasets,
+#         bioprojects, lines
+# The refresh job writes per-collection counts to data/collections.tsv.
+
+collections:
+  gmax_reference_assemblies:
+    description: "Glycine max current chromosome-level assemblies in NCBI"
+    table: assemblies
+    filter:
+      source: NCBI
+      species: Glycine max
+      assembly_level: [Chromosome, Complete Genome]
+      assembly_status: current
+
+  all_chromosome_level_assemblies:
+    description: "Every chromosome-level Glycine assembly from any source (NCBI + LegumeInfo/SoyBase)"
+    table: assemblies
+    filter:
+      assembly_level: [Chromosome, Complete Genome]
+
+  gsoja_assemblies:
+    description: "Glycine soja assemblies from any source"
+    table: assemblies
+    filter:
+      species: Glycine soja
+
+  perennial_glycine_assemblies:
+    description: "Assemblies of perennial Glycine species (not max or soja)"
+    table: assemblies
+    filter:
+      species: {regex: "^Glycine (?!max|soja)"}
+
+  lis_soybase_genomes:
+    description: "Genome assemblies on the LegumeInfo/SoyBase Data Store (includes GWH-only pangenome assemblies)"
+    table: assemblies
+    filter:
+      source: LIS
+
+  lis_annotations:
+    description: "Gene model annotation sets on the LegumeInfo/SoyBase Data Store"
+    table: lis_datasets
+    filter:
+      collection_type: annotations
+
+  lis_diversity:
+    description: "Diversity (variant / resequencing) collections on the LegumeInfo/SoyBase Data Store"
+    table: lis_datasets
+    filter:
+      collection_type: diversity
+
+  gmax_wgs_illumina:
+    description: "Glycine max whole-genome short-read (Illumina) resequencing runs"
+    table: genomic_runs
+    filter:
+      species: Glycine max
+      library_strategy: WGS
+      instrument_platform: ILLUMINA
+
+  gsoja_wgs_illumina:
+    description: "Glycine soja whole-genome short-read (Illumina) resequencing runs"
+    table: genomic_runs
+    filter:
+      species: Glycine soja
+      library_strategy: WGS
+      instrument_platform: ILLUMINA
+
+  long_read_genomic:
+    description: "PacBio and Oxford Nanopore genomic runs (assembly-grade long reads)"
+    table: genomic_runs
+    filter:
+      instrument_platform: [PACBIO_SMRT, OXFORD_NANOPORE]
+
+  hic_runs:
+    description: "Hi-C runs (scaffolding data)"
+    table: genomic_runs
+    filter:
+      library_strategy: Hi-C
+
+  pi_wgs_runs:
+    description: "WGS runs whose sample resolves to a USDA GRIN plant introduction (PI) number"
+    table: genomic_runs
+    filter:
+      library_strategy: WGS
+      pi_number: {nonempty: true}
+
+  large_resequencing_projects:
+    description: "BioProjects with WGS data for at least 50 distinct samples (population resequencing panels)"
+    table: bioprojects
+    filter:
+      n_wgs_samples: {min: 50}
+
+  lines_with_assembly_and_reads:
+    description: "Lines (germplasm) that have both a genome assembly and WGS reads"
+    table: lines
+    filter:
+      n_assemblies: {min: 1}
+      n_wgs_runs: {min: 1}

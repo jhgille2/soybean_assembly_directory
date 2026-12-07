@@ -1,0 +1,256 @@
+# Data dictionary for every table in data/. scripts/validate.py checks that each
+# table's columns match this file exactly, so update it when adding a column.
+# All tables are UTF-8, tab-separated, one header row. Empty cell = unknown/not applicable.
+# Multi-valued cells are separated by ";" (no spaces).
+
+tables:
+
+  assemblies:
+    path: data/assemblies/assemblies.tsv
+    description: >
+      Unified list of Glycine genome assemblies from NCBI (GenBank GCA_ and RefSeq GCF_, all versions)
+      and the LegumeInfo/SoyBase Data Store (LIS). Start here to find genome FASTA/GFF download links.
+      LIS rows include assemblies that exist only in China's Genome Warehouse (GWH), e.g. the 2020
+      wild+cultivated pangenome. The same assembly can appear once from NCBI and once from LIS
+      (linked through ncbi_accession).
+    min_rows: 50
+    columns:
+      assembly_id: "Primary key. NCBI accession (GCA_/GCF_) or 'LIS:<LIS collection identifier>'."
+      source: "NCBI or LIS."
+      species: "Binomial, e.g. 'Glycine max', 'Glycine soja', 'Glycine tomentella'."
+      line_name: "Cultivar / accession / strain name as given by the source."
+      line_key: "Normalised line identifier used to join to data/lines/lines.tsv (PI numbers -> 'PI548362'; names upper-cased without punctuation; aliases from config/line_aliases.yaml)."
+      pi_number: "USDA GRIN plant introduction number if one could be parsed, formatted 'PI 548362'."
+      assembly_name: "Submitter's assembly name (NCBI) or LIS collection identifier (e.g. Wm82.gnm4.4PTR)."
+      assembly_level: "Contig / Scaffold / Chromosome / Complete Genome (NCBI; LIS rows only when linked to NCBI)."
+      assembly_status: "NCBI status: current, previous (replaced), suppressed. Empty for LIS."
+      release_date: "Release date (YYYY-MM-DD)."
+      total_sequence_length: "Total assembled length in bp."
+      contig_n50: "Contig N50 in bp."
+      scaffold_n50: "Scaffold N50 in bp."
+      number_of_chromosomes: "Number of chromosome-level sequences reported."
+      sequencing_tech: "Sequencing technologies used for the assembly (free text from NCBI)."
+      annotated: "yes if a gene-model GFF3 link is provided in gff3_url."
+      bioproject: "INSDC BioProject (PRJNA/PRJEB/PRJDB...)."
+      biosample: "INSDC BioSample (SAMN/SAMEA/SAMD...)."
+      ncbi_accession: "NCBI assembly accession (for LIS rows: the GenBank accession declared in the LIS README, if any)."
+      paired_accession: "The paired GenBank<->RefSeq accession, if any."
+      lis_identifier: "LIS Data Store collection identifier (LIS rows only)."
+      publication_doi: "DOI of the publication describing the assembly (LIS rows)."
+      genome_fasta_url: "Direct HTTPS link to the gzipped genome FASTA."
+      gff3_url: "Direct HTTPS link to the gzipped gene-model GFF3 (NCBI annotation, or the latest LIS annotation for this genome)."
+      protein_fasta_url: "Direct HTTPS link to the gzipped protein FASTA."
+      info_url: "Landing page for the assembly (NCBI Datasets page or LIS directory)."
+
+  ncbi_assemblies:
+    path: data/assemblies/ncbi_assemblies.tsv
+    description: >
+      Full NCBI Datasets metadata for every Glycine assembly (GenBank and RefSeq, all versions).
+      Superset of the NCBI rows in assemblies.tsv, with BioSample attributes and statistics.
+    min_rows: 50
+    columns:
+      accession: "Primary key. GCA_ (GenBank) or GCF_ (RefSeq) accession with version."
+      paired_accession: "Paired GenBank/RefSeq accession."
+      source_database: "GENBANK or REFSEQ."
+      assembly_name: "Submitter's assembly name."
+      assembly_status: "current, previous or suppressed."
+      species: "Binomial."
+      organism_name: "Full organism name as given by NCBI."
+      tax_id: "NCBI taxonomy id."
+      line_name: "Cultivar/strain/isolate from the assembly or its BioSample."
+      pi_number: "Parsed USDA PI number, 'PI 548362'."
+      infraspecific_type: "Which NCBI infraspecific field held line_name (cultivar, strain, isolate, ecotype)."
+      assembly_level: "Contig / Scaffold / Chromosome / Complete Genome."
+      assembly_type: "haploid, diploid, alternate-pseudohaplotype, etc."
+      refseq_category: "'reference genome' for the RefSeq reference, else empty."
+      release_date: "YYYY-MM-DD."
+      submitter: "Submitting organisation."
+      sequencing_tech: "Sequencing technologies (free text)."
+      assembly_method: "Assembler and version (free text)."
+      genome_coverage: "Reported sequencing depth."
+      total_sequence_length: "bp."
+      total_ungapped_length: "bp excluding gaps."
+      number_of_chromosomes: "Chromosome count reported by NCBI."
+      number_of_contigs: "Contig count."
+      contig_n50: "bp."
+      number_of_scaffolds: "Scaffold count."
+      scaffold_n50: "bp."
+      gc_percent: "GC content (%)."
+      annotation_name: "Name of the gene annotation attached to the assembly, if any."
+      annotation_provider: "Who produced the annotation."
+      protein_coding_genes: "Number of protein-coding genes in the annotation."
+      bioproject: "BioProject accession."
+      bioproject_title: "BioProject title."
+      biosample: "BioSample accession."
+      biosample_title: "BioSample title."
+      biosample_attributes: "All BioSample attributes as a JSON object (e.g. cultivar, geo_loc_name, tissue)."
+      wgs_project: "WGS project prefix (e.g. ACUP04)."
+      ftp_dir: "NCBI FTP (HTTPS) directory holding all files for the assembly."
+      genome_fasta_url: "Gzipped genomic FASTA."
+      gff3_url: "Gzipped GFF3 (only when annotated)."
+      protein_fasta_url: "Gzipped protein FASTA (only when annotated)."
+      datasets_download_url: "NCBI Datasets API URL returning a zip with FASTA, GFF3, proteins and CDS."
+      ncbi_url: "NCBI Datasets landing page."
+
+  lis_datasets:
+    path: data/lis/lis_datasets.tsv
+    description: >
+      Every Glycine collection on the LegumeInfo/SoyBase Data Store (https://data.legumeinfo.org/Glycine/):
+      genomes, annotations, diversity (variant calls from resequencing panels), markers, maps, QTL, GWAS,
+      expression, pangenomes, synteny, etc. One row per collection directory, with metadata from its README.
+    min_rows: 50
+    columns:
+      identifier: "Primary key. LIS collection identifier, e.g. Wm82.gnm4.4PTR, Wm82.gnm4.ann1.T8TQ, Wm82.gnm2.div.Song_Hyten_2015."
+      collection_type: "genomes, annotations, diversity, markers, maps, qtl, gwas, expression, pangenomes, synteny, ..."
+      species: "Scientific name from the README ('Glycine (genus-wide)' for the GENUS directory)."
+      species_dir: "Directory name under /Glycine/ (max, soja, D3-tomentella, GENUS, ...)."
+      line_name: "Genotype of the assembly/annotation (genomes and annotations only)."
+      pi_number: "Parsed USDA PI number (genomes and annotations only)."
+      assembly_version: "gnmN part of the identifier."
+      annotation_version: "annN part of the identifier."
+      reference_genome: "'<genotype>.gnmN' the collection is built on (e.g. coordinates of a diversity VCF)."
+      synopsis: "One-line README synopsis."
+      description: "README description (truncated to 1000 characters)."
+      genbank_accession: "GenBank assembly accession declared in the README."
+      bioproject: "BioProject declared in the README."
+      sraproject: "SRA project declared in the README (useful to find the raw reads)."
+      source: "Where LIS obtained the data (often the primary repository URL, e.g. GWH or Phytozome)."
+      dataset_doi: "DOI of the dataset."
+      publication_doi: "DOI of the associated publication."
+      publication_title: "Title of the associated publication."
+      dataset_release_date: "Release date on LIS."
+      collection_url: "HTTPS directory listing for the collection."
+      readme_url: "HTTPS link to the README YAML."
+      genome_fasta_url: "Main genome FASTA (genomes collections)."
+      gff3_url: "Main gene-model GFF3 (annotations collections)."
+      protein_fasta_url: "Primary-transcript protein FASTA (annotations collections)."
+      cds_fasta_url: "Primary-transcript CDS FASTA (annotations collections)."
+      vcf_urls: "VCF files in the collection (diversity collections), ';'-separated."
+      file_count: "Number of files in the collection directory."
+      files: "File names in the collection directory, ';'-separated."
+
+  genomic_runs: &runs
+    path: data/runs/genomic_runs.tsv
+    description: >
+      Every INSDC (SRA/ENA/DDBJ) sequencing run with library_source GENOMIC for any Glycine taxon:
+      whole-genome resequencing (WGS), Hi-C, GBS / reduced representation, WGA, targeted capture, long reads, etc.
+      Sorted by bioproject then biosample. Metadata from the ENA Portal API.
+    min_rows: 1000
+    columns:
+      run_accession: "Primary key. SRR/ERR/DRR run accession."
+      bioproject: "BioProject accession (PRJNA/PRJEB/PRJDB). Use this to pull a whole collection."
+      study_accession_secondary: "SRA study accession (SRP/ERP/DRP)."
+      study_title: "Study/BioProject title."
+      species: "Binomial derived from scientific_name."
+      scientific_name: "Organism name on the sample."
+      tax_id: "NCBI taxonomy id."
+      line_name: "Best available germplasm name: first non-empty of cultivar, variety, strain, isolate, ecotype, bio_material, sample_title, sample_alias."
+      line_name_source: "Which field line_name came from. cultivar/variety/strain/isolate/ecotype/bio_material are explicit; sample_title/sample_alias are free-text fallbacks and less reliable."
+      pi_number: "USDA PI number parsed from any sample field, 'PI 548362'."
+      biosample: "BioSample accession (SAMN/SAMEA/SAMD). One biosample = one plant/line sample; it can have several runs."
+      sra_sample: "SRA sample accession (SRS/ERS/DRS)."
+      experiment_accession: "SRX/ERX/DRX."
+      cultivar: "BioSample cultivar attribute."
+      variety: "BioSample variety attribute."
+      strain: "BioSample strain attribute."
+      isolate: "BioSample isolate attribute."
+      ecotype: "BioSample ecotype attribute."
+      sample_alias: "Submitter's sample name."
+      sample_title: "BioSample title."
+      bio_material: "BioSample bio_material (often a germplasm bank accession)."
+      specimen_voucher: "BioSample specimen_voucher."
+      country: "Geographic origin (geo_loc_name)."
+      lat: "Latitude, if given."
+      lon: "Longitude, if given."
+      collection_date: "Sample collection date."
+      tissue_type: "Tissue."
+      library_strategy: "WGS, WGA, Hi-C, RNA-Seq, GBS, Targeted-Capture, AMPLICON, OTHER, ..."
+      library_source: "GENOMIC, TRANSCRIPTOMIC, METAGENOMIC, ..."
+      library_selection: "RANDOM, PCR, Reduced Representation, cDNA, ..."
+      library_layout: "PAIRED or SINGLE."
+      library_name: "Submitter's library name."
+      nominal_length: "Insert size, if given."
+      instrument_platform: "ILLUMINA, BGISEQ, DNBSEQ, PACBIO_SMRT, OXFORD_NANOPORE, ION_TORRENT, LS454, ..."
+      instrument_model: "Instrument model."
+      read_type: "short or long (PacBio/ONT)."
+      read_count: "Number of reads (spots)."
+      base_count: "Number of bases."
+      fastq_bytes: "Sizes of the FASTQ files, ';'-separated, same order as fastq_urls."
+      first_public: "Date made public."
+      last_updated: "Date last updated."
+      center_name: "Submitting centre."
+      fastq_urls: "Direct HTTPS links to ENA-processed gzipped FASTQ (paired runs have _1 and _2), ';'-separated. Empty if ENA has not generated FASTQ (use sra_normalized_url)."
+      fastq_md5: "MD5 of each FASTQ, same order as fastq_urls."
+      sra_normalized_url: "NCBI SRA Normalized file on the AWS Open Data bucket (no egress fees inside AWS; use fasterq-dump or sra-tools on it)."
+      sra_ftp: "ENA-hosted copy of the SRA file, if available."
+      submitted_ftp: "Originally submitted files (BAM/CRAM/FASTQ), if ENA serves them."
+      submitted_format: "Format of submitted files."
+      ena_url: "ENA browser page."
+      ncbi_sra_url: "NCBI SRA Run Browser page."
+
+  transcriptomic_runs:
+    <<: *runs
+    path: data/runs/transcriptomic_runs.tsv
+    description: "Same columns as genomic_runs, for runs with library_source TRANSCRIPTOMIC (RNA-Seq, small RNA, Iso-Seq, ...)."
+
+  other_runs:
+    <<: *runs
+    path: data/runs/other_runs.tsv
+    description: "Same columns as genomic_runs, for every other Glycine run (metagenomic, viral RNA, synthetic, other)."
+    min_rows: 0
+
+  bioprojects:
+    path: data/projects/bioprojects.tsv
+    description: >
+      One row per BioProject with Glycine runs or assemblies, sorted by number of WGS samples (largest
+      resequencing panels first). Use it to find whole collections of lines, then pull their runs with
+      `sbdir.py manifest genomic_runs bioproject=<PRJ>`.
+    min_rows: 100
+    columns:
+      bioproject: "Primary key. BioProject accession ('(none)' for runs without one)."
+      title: "Study/BioProject title."
+      species: "Species in the project, most frequent first."
+      n_runs: "All runs."
+      n_genomic_runs: "Runs in genomic_runs.tsv."
+      n_wgs_runs: "Genomic runs with library_strategy WGS."
+      n_wgs_samples: "Distinct BioSamples with WGS runs (~ number of lines resequenced)."
+      n_transcriptomic_runs: "Runs in transcriptomic_runs.tsv."
+      n_other_runs: "Runs in other_runs.tsv."
+      genomic_bases: "Total bases across genomic runs."
+      wgs_bases: "Total bases across WGS runs."
+      library_strategies: "strategy:count pairs."
+      platforms: "platform:count pairs."
+      n_lines_named: "Distinct line names from explicit germplasm fields."
+      n_lines_with_pi: "Distinct USDA PI numbers."
+      n_assemblies: "NCBI assemblies registered under this BioProject."
+      assembly_ids: "Those assembly accessions."
+      first_public: "Earliest run release date."
+      last_public: "Latest run release date."
+      center_names: "Submitting centres (top 3)."
+      ena_url: "ENA browser page."
+      ncbi_url: "NCBI BioProject page."
+
+  lines:
+    path: data/lines/lines.tsv
+    description: >
+      One row per germplasm line (cultivar, landrace, wild accession, PI), grouping assemblies and runs
+      across sources. HEURISTIC: grouping uses PI numbers when present, otherwise normalised names from
+      explicit germplasm fields; spelling variants of the same line may remain separate (extend
+      config/line_aliases.yaml) and distinct lines sharing a name may be merged. Verify before relying on it.
+    min_rows: 100
+    columns:
+      line_key: "Primary key. Normalised identifier (e.g. PI548362, WILLIAMS82)."
+      line_name: "Most common display name."
+      pi_number: "USDA PI number, if known."
+      species: "Most common species."
+      other_names: "Other names seen for this key (up to 5)."
+      n_assemblies: "Assemblies (NCBI + LIS rows) for this line."
+      assembly_ids: "Their assembly_id values."
+      n_lis_datasets: "LIS genome/annotation collections for this line."
+      n_wgs_runs: "WGS runs."
+      n_wgs_samples: "Distinct BioSamples with WGS runs."
+      wgs_bases: "Total WGS bases (sum over runs)."
+      n_genomic_runs: "All genomic runs."
+      n_transcriptomic_runs: "RNA runs."
+      bioprojects: "BioProjects with data for this line."
+      biosamples: "BioSamples for this line (first 50)."
