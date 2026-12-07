@@ -1,0 +1,26 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Check tables against schema
+        run: python scripts/validate.py
+      - name: Smoke-test the query CLI
+        run: |
+          python scripts/sbdir.py tables
+          python scripts/sbdir.py collections
+          python scripts/sbdir.py collection gsoja_assemblies --columns assembly_id,line_name,genome_fasta_url > /tmp/c.tsv
+          head /tmp/c.tsv
+          python scripts/sbdir.py manifest genomic_runs library_strategy=Hi-C --format urls > /tmp/u.txt
+          head /tmp/u.txt

@@ -1,0 +1,39 @@
+# Configuration for the refresh pipeline (scripts/refresh.py).
+# Edit this file to widen or narrow what the directory tracks.
+
+taxa:
+  # NCBI taxonomy id for the genus Glycine. All queries use the whole subtree,
+  # so G. max (3847), G. soja (3848) and the perennial Glycine species are included.
+  root_taxid: 3846
+  root_name: Glycine
+
+ncbi_assemblies:
+  enabled: true
+  # "all_assemblies" also lists replaced/suppressed versions (see the
+  # assembly_status column); "current" lists only the latest version.
+  assembly_version: all_assemblies
+  page_size: 1000
+
+ena_runs:
+  enabled: true
+  # Each category becomes one TSV in data/runs/<name>_runs.tsv.
+  # Queries use ENA Portal API syntax and are ANDed with tax_tree(root_taxid).
+  categories:
+    genomic:
+      description: "DNA sequencing runs (WGS, WGA, Hi-C, GBS, capture, etc.; library_source GENOMIC)"
+      query: 'library_source="GENOMIC"'
+    transcriptomic:
+      description: "RNA sequencing runs (RNA-Seq, small RNA, Iso-Seq, etc.; library_source TRANSCRIPTOMIC)"
+      query: 'library_source="TRANSCRIPTOMIC"'
+    other:
+      description: "Everything else under Glycine (metagenomic, synthetic, viral RNA, other library sources)"
+      query: 'library_source!="GENOMIC" AND library_source!="TRANSCRIPTOMIC"'
+
+lis_datastore:
+  enabled: true
+  # LegumeInfo / SoyBase Data Store (h5ai directory listing). SoyBase genome and
+  # annotation files are served from here, including genomes that exist only in
+  # the China National Genome Warehouse (GWH) and not in INSDC.
+  base_url: https://data.legumeinfo.org
+  genus_path: /Glycine/
+  request_delay_seconds: 0.1

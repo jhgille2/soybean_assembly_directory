@@ -1,0 +1,13 @@
+# Synonyms for germplasm names, used when grouping records into data/lines/lines.tsv
+# and when matching names in scripts/sbdir.py (`line`, `--lines`).
+#
+# Format: canonical name -> list of alternative spellings. Matching ignores case,
+# spaces and punctuation, so "Williams 82", "williams-82" and "WILLIAMS82" are
+# already the same key and do not need listing. Add entries as you find them.
+# A PI number can be used as the canonical name to merge a cultivar name into it.
+
+aliases:
+  Williams 82: [Wm82, W82]
+  Zhonghuang 13: [Zh13, ZH-13, Zhong Huang 13]
+  Zhonghuang 35: [Zh35]
+  Fiskeby III: [Fiskeby 3, FiskebyIII]
