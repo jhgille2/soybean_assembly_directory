@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Refresh the whole directory: fetch every source, rebuild indexes, validate.
 
-Usage: python scripts/refresh.py [--only ncbi,ena,lis] [--skip-fetch]
+Usage: python scripts/refresh.py [--only ncbi,ena,lis,gwh] [--skip-fetch]
 
 A source that fails keeps its previous table (the run continues and exits 1 at
 the end so the failure is visible in GitHub Actions), unless every source failed.
@@ -16,6 +16,7 @@ from common import CONFIG, load_yaml, log
 
 import build_indexes
 import fetch_ena_runs
+import fetch_gwh_assemblies
 import fetch_lis_datastore
 import fetch_ncbi_assemblies
 import fetch_prepublication
@@ -26,6 +27,7 @@ SOURCES = {
     "ena": ("ena_runs", fetch_ena_runs.main),
     "lis": ("lis_datastore", fetch_lis_datastore.main),
     "prepub": ("prepublication", fetch_prepublication.main),
+    "gwh": ("gwh_assemblies", fetch_gwh_assemblies.main),
 }
 
 

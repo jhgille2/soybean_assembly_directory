@@ -1,7 +1,7 @@
 """Build the derived tables from the fetched source tables.
 
-Inputs : data/assemblies/ncbi_assemblies.tsv, data/lis/lis_datasets.tsv, data/runs/*_runs.tsv
-Outputs: data/assemblies/assemblies.tsv   unified assembly list (NCBI + LegumeInfo/SoyBase)
+Inputs : data/assemblies/ncbi_assemblies.tsv, data/assemblies/gwh_assemblies.tsv, data/lis/lis_datasets.tsv, data/runs/*_runs.tsv
+Outputs: data/assemblies/assemblies.tsv   unified assembly list (NCBI + LegumeInfo/SoyBase + GWH)
          data/projects/bioprojects.tsv    one row per BioProject
          data/lines/lines.tsv             one row per germplasm line (heuristic grouping)
          data/collections.tsv             row counts for each named collection
@@ -43,7 +43,7 @@ def today() -> str:
     return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
 
 
-def build_assemblies(ncbi: list[dict], lis: list[dict], aliases: dict) -> list[dict]:
+def build_assemblies(ncbi: list[dict], lis: list[dict], aliases: dict, gwh: list[dict] | None = None) -> list[dict]:
     def key(name, pi):
         k = sbdir.norm_key(pi or name)
         return aliases.get(k, k)
@@ -94,6 +94,20 @@ def build_assemblies(ncbi: list[dict], lis: list[dict], aliases: dict) -> list[d
             "publication_doi": g["publication_doi"], "genome_fasta_url": g["genome_fasta_url"],
             "gff3_url": ann.get("gff3_url", ""), "protein_fasta_url": ann.get("protein_fasta_url", ""),
             "info_url": g["collection_url"],
+        })
+    for g in gwh or []:
+        rows.append({
+            "assembly_id": g["accession"], "source": "GWH", "species": g["species"],
+            "line_name": g["line_name"], "line_key": key(g["line_name"], g["pi_number"]) if (g["line_name"] or g["pi_number"]) else "",
+            "pi_number": g["pi_number"], "assembly_name": g["assembly_name"],
+            "assembly_level": g["assembly_level"], "assembly_status": "",
+            "release_date": g["release_date"], "total_sequence_length": "", "contig_n50": "",
+            "scaffold_n50": "", "number_of_chromosomes": "", "sequencing_tech": "",
+            "annotated": "yes" if g["gff3_url"] else ("no" if g["metadata_status"] == "full" else ""),
+            "bioproject": g["bioproject"], "biosample": g["biosample"], "ncbi_accession": "",
+            "paired_accession": "", "lis_identifier": "", "publication_doi": g["publication_doi"],
+            "genome_fasta_url": g["genome_fasta_url"], "gff3_url": g["gff3_url"],
+            "protein_fasta_url": g["protein_fasta_url"], "info_url": g["gwh_url"],
         })
     rows.sort(key=lambda r: (r["species"], r["line_key"], r["source"], r["assembly_id"]))
     return rows
@@ -271,14 +285,14 @@ def summary_md(stats: dict, assemblies, projects, collections, prepub=()) -> str
     ]
     for t, n in stats["tables"].items():
         lines.append(f"| `{t}` | {n:,} |")
-    lines += ["", "## Assemblies by species and source", "", "| Species | NCBI | LIS/SoyBase |", "|---|---:|---:|"]
+    lines += ["", "## Assemblies by species and source", "", "| Species | NCBI | LIS/SoyBase | GWH |", "|---|---:|---:|---:|"]
     by = defaultdict(Counter)
     for a in assemblies:
         if a["source"] == "NCBI" and a["assembly_status"] != "current":
             continue
         by[a["species"]][a["source"]] += 1
     for sp in sorted(by):
-        lines.append(f"| {sp} | {by[sp]['NCBI']} | {by[sp]['LIS']} |")
+        lines.append(f"| {sp} | {by[sp]['NCBI']} | {by[sp]['LIS']} | {by[sp]['GWH']} |")
     lines += ["", "NCBI counts are current GenBank + RefSeq records (a GCA/GCF pair counts twice).", ""]
     if prepub:
         lines += ["## Pre-publication assemblies (restricted use)", "",
@@ -318,10 +332,11 @@ def main() -> None:
     aliases = sbdir.load_aliases()
     ncbi = read_tsv(DATA / "assemblies" / "ncbi_assemblies.tsv")
     lis = read_tsv(DATA / "lis" / "lis_datasets.tsv")
+    gwh = read_tsv(DATA / "assemblies" / "gwh_assemblies.tsv")
     cfg = load_yaml(ROOT / "config" / "sources.yaml")
     runs = {c: read_tsv(DATA / "runs" / f"{c}_runs.tsv") for c in cfg["ena_runs"]["categories"]}
 
-    assemblies = build_assemblies(ncbi, lis, aliases)
+    assemblies = build_assemblies(ncbi, lis, aliases, gwh)
     write_tsv(DATA / "assemblies" / "assemblies.tsv", assemblies, ASSEMBLY_COLUMNS)
     projects = build_projects(runs, assemblies)
     write_tsv(DATA / "projects" / "bioprojects.tsv", projects, PROJECT_COLUMNS)
@@ -362,6 +377,7 @@ def main() -> None:
             "ena_portal": "https://www.ebi.ac.uk/ena/portal/api/search?result=read_run&query=tax_tree(3846)",
             "lis_datastore": "https://data.legumeinfo.org/Glycine/",
             "prepublication": "config/prepublication.yaml",
+            "gwh": "https://ngdc.cncb.ac.cn/gwh/api/public/genome/<id> (ids in config/sources.yaml)",
         },
         "tables": tables,
     })

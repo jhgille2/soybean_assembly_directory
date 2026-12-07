@@ -16,8 +16,9 @@ The repository stores **metadata and URLs only**, no sequence data.
 
 | Table | Contents | Source |
 |---|---|---|
-| [`data/assemblies/assemblies.tsv`](data/assemblies/assemblies.tsv) | Every assembly, one row each, with genome FASTA / GFF3 / protein links | NCBI + LegumeInfo/SoyBase |
+| [`data/assemblies/assemblies.tsv`](data/assemblies/assemblies.tsv) | Every assembly, one row each, with genome FASTA / GFF3 / protein links | NCBI + LegumeInfo/SoyBase + GWH |
 | [`data/assemblies/ncbi_assemblies.tsv`](data/assemblies/ncbi_assemblies.tsv) | Full NCBI metadata (stats, BioSample attributes, all versions) | [NCBI Datasets v2](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/) |
+| [`data/assemblies/gwh_assemblies.tsv`](data/assemblies/gwh_assemblies.tsv) | Assemblies in China's Genome Warehouse, many not in INSDC (Liu 2020 pangenome, ZH13-T2T, SoyW02 T2T…) | [GWH API](https://ngdc.cncb.ac.cn/gwh/api_documents) |
 | [`data/lis/lis_datasets.tsv`](data/lis/lis_datasets.tsv) | Every collection on the LegumeInfo/SoyBase Data Store: genomes, annotations, diversity VCFs, markers, QTL, GWAS, pangenomes… | [data.legumeinfo.org](https://data.legumeinfo.org/Glycine/) |
 | [`data/runs/genomic_runs.tsv`](data/runs/genomic_runs.tsv) | DNA sequencing runs: WGS resequencing, Hi-C, GBS, long reads… with FASTQ links and MD5s | [ENA Portal API](https://www.ebi.ac.uk/ena/portal/api/) (mirrors all of SRA/DDBJ) |
 | [`data/runs/transcriptomic_runs.tsv`](data/runs/transcriptomic_runs.tsv) | RNA sequencing runs | ENA |
@@ -100,5 +101,6 @@ review looks for new releases and for formal publications of existing ones.
 
 - **NCBI / ENA / DDBJ (INSDC)**: complete for anything tagged with a _Glycine_ taxon.
 - **LegumeInfo / SoyBase**: complete for the Data Store, which mirrors many assemblies that are not in INSDC (for example the 26-genome wild and cultivated soybean pangenome from China's Genome Warehouse) along with annotations and diversity VCFs.
-- **Not covered automatically**: Phytozome / JGI (needs a login), China's GSA/GWH records that LIS does not mirror, and data shared only as paper supplements.
+- **GWH (China)**: every assembly listed under the GWH species ids in `config/sources.yaml` (G. max, G. soja). GWH has no taxon search, so a new _Glycine_ species in GWH needs its id added there.
+- **Not covered automatically**: Phytozome / JGI (needs a login), China's GSA raw reads (CRA), and data shared only as paper supplements.
 - Line names and PI numbers come from submitter metadata, so `lines.tsv` groupings are approximate. See [`AGENTS.md`](AGENTS.md#caveats-to-tell-users).

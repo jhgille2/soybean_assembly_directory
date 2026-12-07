@@ -8,19 +8,20 @@
     "ncbi_datasets": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/3846/dataset_report",
     "ena_portal": "https://www.ebi.ac.uk/ena/portal/api/search?result=read_run&query=tax_tree(3846)",
     "lis_datastore": "https://data.legumeinfo.org/Glycine/",
-    "prepublication": "config/prepublication.yaml"
+    "prepublication": "config/prepublication.yaml",
+    "gwh": "https://ngdc.cncb.ac.cn/gwh/api/public/genome/<id> (ids in config/sources.yaml)"
   },
   "tables": {
     "assemblies": {
       "path": "data/assemblies/assemblies.tsv",
-      "rows": 135,
+      "rows": 177,
       "primary_key": "assembly_id",
       "url_columns": [
         "genome_fasta_url",
         "gff3_url",
         "protein_fasta_url"
       ],
-      "description": "Unified list of Glycine genome assemblies from NCBI (GenBank GCA_ and RefSeq GCF_, all versions) and the LegumeInfo/SoyBase Data Store (LIS). Start here to find genome FASTA/GFF download links. LIS rows include assemblies that exist only in China's Genome Warehouse (GWH), e.g. the 2020 wild+cultivated pangenome. The same assembly can appear once from NCBI and once from LIS (linked through ncbi_accession).\n",
+      "description": "Unified list of Glycine genome assemblies from NCBI (GenBank GCA_ and RefSeq GCF_, all versions) and the LegumeInfo/SoyBase Data Store (LIS). Start here to find genome FASTA/GFF download links. LIS rows include assemblies that exist only in China's Genome Warehouse (GWH), e.g. the 2020 wild+cultivated pangenome. The same assembly can appear once from NCBI and once from LIS (linked through ncbi_accession). GWH rows come straight from China's Genome Warehouse API (see gwh_assemblies) and can duplicate LIS mirrors of the same genome.\n",
       "columns": [
         "assembly_id",
         "source",
@@ -103,6 +104,40 @@
         "protein_fasta_url",
         "datasets_download_url",
         "ncbi_url"
+      ]
+    },
+    "gwh_assemblies": {
+      "path": "data/assemblies/gwh_assemblies.tsv",
+      "rows": 42,
+      "primary_key": "accession",
+      "url_columns": [
+        "genome_fasta_url",
+        "gff3_url",
+        "protein_fasta_url",
+        "cds_fasta_url"
+      ],
+      "description": "Glycine assemblies in China's National Genome Warehouse (GWH, NGDC/CNCB), read from the public GWH API (one GWH \"genome\" id per species, listed in config/sources.yaml). Latest version of each accession only. Many of these exist only in GWH, not in INSDC.\n",
+      "columns": [
+        "accession",
+        "assembly_name",
+        "species",
+        "tax_id",
+        "line_name",
+        "pi_number",
+        "assembly_level",
+        "release_date",
+        "bioproject",
+        "biosample",
+        "submitter_organization",
+        "publication",
+        "publication_doi",
+        "metadata_status",
+        "genome_fasta_url",
+        "gff3_url",
+        "protein_fasta_url",
+        "cds_fasta_url",
+        "gwh_url",
+        "gwh_genome_id"
       ]
     },
     "lis_datasets": {
@@ -364,7 +399,7 @@
     },
     "lines": {
       "path": "data/lines/lines.tsv",
-      "rows": 14550,
+      "rows": 14553,
       "primary_key": "line_key",
       "url_columns": [],
       "description": "One row per germplasm line (cultivar, landrace, wild accession, PI), grouping assemblies and runs across sources. HEURISTIC: grouping uses PI numbers when present, otherwise normalised names from explicit germplasm fields; spelling variants of the same line may remain separate (extend config/line_aliases.yaml) and distinct lines sharing a name may be merged. Verify before relying on it.\n",

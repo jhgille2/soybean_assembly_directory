@@ -23,7 +23,7 @@ collections:
       assembly_status: current
 
   all_chromosome_level_assemblies:
-    description: "Every chromosome-level Glycine assembly from any source (NCBI + LegumeInfo/SoyBase)"
+    description: "Every chromosome-level Glycine assembly from any source (NCBI + LegumeInfo/SoyBase + GWH)"
     table: assemblies
     filter:
       assembly_level: [Chromosome, Complete Genome]
@@ -119,3 +119,8 @@ collections:
     filter:
       n_prepublication_assemblies: {min: 1}
       n_wgs_runs: {min: 1}
+  gwh_genomes:
+    description: "Genome assemblies in China's Genome Warehouse (GWH), many not in INSDC"
+    table: assemblies
+    filter:
+      source: GWH
