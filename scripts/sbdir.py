@@ -13,11 +13,11 @@ Examples
   python scripts/sbdir.py collection gsoja_assemblies
 
   # filter any table: exact matches, regex (~), numeric (>=, <=)
-  python scripts/sbdir.py query genomic_runs bioproject=PRJNA289660 library_strategy=WGS
+  python scripts/sbdir.py query genomic_runs bioproject=PRJNA555366 library_strategy=WGS
   python scripts/sbdir.py query assemblies "species~soja" "contig_n50>=1000000"
 
   # download manifest (one URL per line, or url<TAB>md5<TAB>run<TAB>line ...)
-  python scripts/sbdir.py manifest genomic_runs bioproject=PRJNA289660 --format urls > urls.txt
+  python scripts/sbdir.py manifest genomic_runs bioproject=PRJNA555366 --format urls > urls.txt
   python scripts/sbdir.py manifest assemblies --collection all_chromosome_level_assemblies
 
   # everything known about one line (cultivar name or PI number)
