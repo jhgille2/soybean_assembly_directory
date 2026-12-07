@@ -19,12 +19,14 @@ import fetch_ena_runs
 import fetch_gwh_assemblies
 import fetch_lis_datastore
 import fetch_ncbi_assemblies
+import fetch_prepublication
 import validate
 
 SOURCES = {
     "ncbi": ("ncbi_assemblies", fetch_ncbi_assemblies.main),
     "ena": ("ena_runs", fetch_ena_runs.main),
     "lis": ("lis_datastore", fetch_lis_datastore.main),
+    "prepub": ("prepublication", fetch_prepublication.main),
     "gwh": ("gwh_assemblies", fetch_gwh_assemblies.main),
 }
 

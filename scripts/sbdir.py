@@ -50,6 +50,7 @@ TABLES = {
     "other_runs": DATA / "runs" / "other_runs.tsv",
     "bioprojects": DATA / "projects" / "bioprojects.tsv",
     "lines": DATA / "lines" / "lines.tsv",
+    "prepublication_assemblies": DATA / "prepublication" / "prepublication_assemblies.tsv",
 }
 
 # Which column(s) hold downloadable URLs for each table, and the matching checksum column.
@@ -65,7 +66,7 @@ URL_COLUMNS = {
 ID_COLUMN = {
     "assemblies": "assembly_id", "ncbi_assemblies": "accession", "gwh_assemblies": "accession", "lis_datasets": "identifier",
     "genomic_runs": "run_accession", "transcriptomic_runs": "run_accession", "other_runs": "run_accession",
-    "bioprojects": "bioproject", "lines": "line_key",
+    "bioprojects": "bioproject", "lines": "line_key", "prepublication_assemblies": "record_id",
 }
 
 
@@ -210,6 +211,9 @@ def emit(rows: list[dict], fmt: str, columns: list[str] | None = None) -> None:
 
 
 def manifest(table: str, rows: list[dict], fmt: str, url_cols: list[str] | None) -> None:
+    if table == "prepublication_assemblies" and not url_cols:
+        sys.exit("pre-publication assemblies have no direct file links: download them from landing_page_url, "
+                 "where the provider's data-use policy must be accepted (see policy_summary).")
     url_cols = url_cols or URL_COLUMNS.get(table)
     if not url_cols:
         sys.exit(f"table {table!r} has no URL columns")
@@ -285,13 +289,15 @@ def main(argv=None) -> None:
     if a.cmd == "line":
         key = load_aliases().get(norm_key(a.name), norm_key(a.name))
         out = []
-        for t in ("lines", "assemblies", "lis_datasets", "genomic_runs", "transcriptomic_runs"):
+        for t in ("lines", "assemblies", "prepublication_assemblies", "lis_datasets", "genomic_runs", "transcriptomic_runs"):
             for r in restrict_to_lines(load(t), [a.name]):
                 out.append({"table": t, "id": r.get(ID_COLUMN[t], ""), "line_name": r.get("line_name", ""),
                             "pi_number": r.get("pi_number", ""), "species": r.get("species", ""),
                             "bioproject": r.get("bioproject", ""),
-                            "detail": r.get("library_strategy") or r.get("assembly_level") or r.get("collection_type") or "",
-                            "url": r.get("genome_fasta_url") or r.get("fastq_urls") or r.get("gff3_url") or ""})
+                            "detail": r.get("library_strategy") or r.get("assembly_level") or r.get("collection_type")
+                                      or r.get("release_status") or "",
+                            "url": r.get("genome_fasta_url") or r.get("fastq_urls") or r.get("gff3_url")
+                                   or r.get("landing_page_url") or ""})
         print(f"# key {key}", file=sys.stderr)
         emit(out, a.format)
         return

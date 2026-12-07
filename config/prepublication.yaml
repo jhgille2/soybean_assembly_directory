@@ -1,0 +1,50 @@
+# Pre-publication data sources (Toronto / Fort Lauderdale agreement releases).
+#
+# These are assemblies that a lab shares before formal publication and before INSDC
+# deposition, under its own data-use policy. Rules for this repository:
+#   * A source is listed ONLY when its data-use policy and requested attribution were
+#     found. Both are copied onto every record in data/prepublication/.
+#   * Records point to the provider's landing page, where the policy is shown and
+#     accepted. Direct file URLs are NOT stored and files are never mirrored.
+#   * Records stay in a separate table, flagged release_status=pre-publication,
+#     until the formal publication / INSDC accessions appear (then update
+#     publication_status, publication_doi and insdc_accessions below or per record).
+#
+# scripts/fetch_prepublication.py reads each source's metadata table and writes
+# data/prepublication/prepublication_assemblies.tsv.
+
+sources:
+  salk_michael_glycine_pangenome:
+    title: "Michael lab Glycine pangenome (Salk Institute)"
+    lab: "Michael lab"
+    institution: "Salk Institute for Biological Studies"
+    contact: "Principal investigator of the Michael lab, Salk Institute (the policy directs permission and collaboration requests to the PI)"
+    landing_page: "https://resources.michael.salk.edu/resources/glycinePangenome/index.html"
+    jbrowse: "https://resources.michael.salk.edu/jbrowsers/glycinePangenome/index.html"
+    orthobrowser: "https://resources.michael.salk.edu/misc/glycine_orthobrowser_3/index.html"
+    metadata_tsv: "https://resources.michael.salk.edu/resources/glycinePangenome/tables/stats.tsv"
+    # Only the lab's own unpublished assemblies; rows citing published work are
+    # already indexed from NCBI / LegumeInfo.
+    include_where: {column: "Publication", equals: "this study"}
+    policy_name: "Michael lab Data Release Policy (Toronto Agreement)"
+    policy_url: "https://resources.michael.salk.edu/resources/glycinePangenome/index.html"
+    policy_source: "https://resources.michael.salk.edu/resources/glycinePangenome/data_use_component.js"
+    policy_reference: "https://www.nature.com/articles/461168a"
+    policy_checked: "2026-12-07"
+    policy_summary: >-
+      Preliminary data released before publication under the Toronto Agreement; may contain errors.
+      Users agree not to publish analyses of these genes or genomes (annotation, gene families,
+      regulatory elements, repeats, whole-genome comparisons, or use as a reference for RNA-seq,
+      bisulfite-seq, ChIP-seq or similar) before the Michael lab and collaborators publish the
+      comprehensive genome analysis; contact the PI about collaborative publication. Assemblies and
+      reads must not be redistributed or repackaged during the waiting period without the PI's
+      permission. Restrictions lift on journal publication of the genome description.
+    requested_attribution: >-
+      The policy gives no citation yet. Credit the data as unpublished pre-publication data from the
+      Michael lab, Salk Institute, and direct users to the release policy page. Any redistribution
+      (only with the PI's permission) must carry the notice in redistribution_notice.
+    redistribution_notice: >-
+      The Michael lab provides these data in good faith, but makes no warranty, expressed or implied,
+      nor assumes any legal liability or responsibility for any purpose for which the data are used.
+    publication_status: unpublished
+    publication_doi: ""

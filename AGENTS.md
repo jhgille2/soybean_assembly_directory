@@ -26,6 +26,7 @@ X for these lines?" without querying NCBI/ENA yourself.
 | Other runs (metagenomic, viral, ...) | `data/runs/other_runs.tsv` | same as above |
 | Which BioProjects are big resequencing panels? | `data/projects/bioprojects.tsv` | `bioproject`, `n_wgs_samples`, `title` |
 | What data exists for a given cultivar / PI? | `data/lines/lines.tsv` | `line_key`, `pi_number`, `assembly_ids`, `bioprojects` |
+| **Pre-publication** assemblies shared by labs before formal release (restricted use) | `data/prepublication/prepublication_assemblies.tsv` | `record_id`, `line_name`, `pi_number`, `landing_page_url`, `policy_summary`, `requested_attribution` |
 | Pre-defined subsets | `config/collections.yaml`, counts in `data/collections.tsv` | |
 
 ## Identifiers and joins
@@ -43,6 +44,23 @@ X for these lines?" without querying NCBI/ENA yourself.
 - `sra_normalized_url`: NCBI SRA file on AWS Open Data (`s3://sra-pub-run-odp/sra/<run>/<run>`); convert with `fasterq-dump`. Use when `fastq_urls` is empty.
 - `genome_fasta_url`, `gff3_url`, `protein_fasta_url`: direct gzipped files (NCBI FTP over HTTPS, data.legumeinfo.org or download.cncb.ac.cn).
 - `ncbi_assemblies.datasets_download_url`: NCBI Datasets zip with genome, GFF3, proteins and CDS.
+
+## Pre-publication data (read before using)
+
+`data/prepublication/prepublication_assemblies.tsv` lists assemblies that labs share
+before publication under their own data-use policies (Toronto agreement), e.g. the
+Michael lab (Salk Institute) Glycine pangenome. These are **not** formally released:
+
+- Each row carries `policy_name`, `policy_url`, `policy_summary`, `requested_attribution`
+  and `redistribution_notice`. Tell the user about these restrictions whenever you
+  suggest using one of these assemblies. Typical terms: no publication of analyses
+  before the providers' paper, and no redistribution without the PI's permission.
+- No direct file links are stored. Send users to `landing_page_url`, where the
+  policy is shown and accepted. `sbdir.py manifest` refuses this table on purpose.
+- They never appear in `assemblies.tsv`. `lines.tsv` counts them separately
+  (`n_prepublication_assemblies`), so a line can be matched to its public reads.
+- Once a formal publication or INSDC accession appears, `publication_status`,
+  `publication_doi` and `insdc_accessions` are updated.
 
 ## Command-line helper
 

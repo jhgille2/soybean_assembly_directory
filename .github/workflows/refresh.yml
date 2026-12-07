@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "Comma-separated subset of sources to refresh (ncbi,ena,lis). Empty = all."
+        description: "Comma-separated subset of sources to refresh (ncbi,ena,lis,prepub). Empty = all."
         required: false
         default: ""
 

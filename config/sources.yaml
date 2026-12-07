@@ -38,6 +38,10 @@ lis_datastore:
   genus_path: /Glycine/
   request_delay_seconds: 0.1
 
+prepublication:
+  # Pre-publication (Toronto agreement) releases; sources and their policies are
+  # listed in config/prepublication.yaml.
+  enabled: true
 gwh_assemblies:
   enabled: true
   # China National Genome Warehouse (NGDC/CNCB) public API, no login.

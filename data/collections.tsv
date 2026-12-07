@@ -13,4 +13,6 @@ hic_runs	genomic_runs	21	Hi-C runs (scaffolding data)
 pi_wgs_runs	genomic_runs	1508	WGS runs whose sample resolves to a USDA GRIN plant introduction (PI) number
 large_resequencing_projects	bioprojects	42	BioProjects with WGS data for at least 50 distinct samples (population resequencing panels)
 lines_with_assembly_and_reads	lines	54	Lines (germplasm) that have both a genome assembly and WGS reads
+salk_glycine_pangenome_prepublication	prepublication_assemblies	119	PRE-PUBLICATION Michael lab (Salk) Glycine pangenome assemblies; restricted use, see policy_summary
+lines_with_prepublication_assembly_and_reads	lines	45	Lines with a pre-publication assembly and public WGS reads
 gwh_genomes	assemblies	42	Genome assemblies in China's Genome Warehouse (GWH), many not in INSDC
