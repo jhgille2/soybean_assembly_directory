@@ -9,9 +9,6 @@ on:
         description: "Comma-separated subset of sources to refresh (ncbi,ena,lis,prepub). Empty = all."
         required: false
         default: ""
-  push:
-    branches: [claude/project-thread-t8ukk9]   # TEMPORARY: builds the pre-publication table on the PR branch
-    paths: [scripts/**, config/**, schema/**, .github/workflows/refresh.yml]
 
 permissions:
   contents: write
