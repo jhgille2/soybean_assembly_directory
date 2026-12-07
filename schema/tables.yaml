@@ -53,7 +53,7 @@ tables:
     columns:
       accession: "Primary key. GWH assembly accession (GWHxxxx00000000, with .N version when GWH lists one)."
       assembly_name: "Submitter's assembly name, e.g. ZH13-T2T, SoyC01_asm."
-      species: "Organism from GWH."
+      species: "Organism from GWH (for listing_only rows, the species the assembly is listed under, which GWH sometimes gets wrong: e.g. Gmax_ZH13_v3.0 is listed under G. soja)."
       tax_id: "NCBI taxonomy id from GWH."
       line_name: "Cultivar/strain/ecotype from the GWH BioSample (empty when the API gave no metadata)."
       pi_number: "Parsed USDA PI number, if any."
@@ -64,7 +64,7 @@ tables:
       submitter_organization: "Submitting organisation."
       publication: "Citation text given by GWH."
       publication_doi: "DOI from GWH publicationLink."
-      metadata_status: "full = assembly API returned metadata and file paths; listing_only = only listed under the species, API returned nothing (open gwh_url to download)."
+      metadata_status: "full = assembly API returned metadata and file paths; unversioned_metadata = the versioned accession returned nothing, so metadata and file paths come from the unversioned accession and may describe an older version (check gwh_url); listing_only = only listed under the species, API returned nothing (open gwh_url to download)."
       genome_fasta_url: "Genome FASTA (download.cncb.ac.cn)."
       gff3_url: "Annotation GFF (if annotated)."
       protein_fasta_url: "Protein FASTA (if annotated)."

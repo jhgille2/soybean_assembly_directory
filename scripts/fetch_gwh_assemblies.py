@@ -106,8 +106,8 @@ def main() -> list[dict]:
             if ACC_RE.match(acc).group(1) in seen:
                 continue
             seen.add(ACC_RE.match(acc).group(1))
-            a = {}
-            for candidate in (acc, ACC_RE.match(acc).group(1)):
+            a, used = {}, ""
+            for candidate in dict.fromkeys((acc, ACC_RE.match(acc).group(1))):
                 try:
                     a = get_json(sess, f"{api}/assembly/{candidate}")
                 except Exception as ex:
@@ -115,13 +115,16 @@ def main() -> list[dict]:
                     a = {}
                 time.sleep(delay)
                 if a.get("assemblyAccession"):
+                    used = candidate
                     break
             full = bool(a.get("assemblyAccession"))
             biosample = (a.get("biosampleAccession") or "").strip()
             line = line_from_biosample(sess, api, biosample) if full else ""
             if biosample:
                 time.sleep(delay)
-            name = (a.get("assemblyName") or e.get("assemblyName") or "").strip()
+            # The listing name belongs to the listed version; API metadata may be for the unversioned (older) record.
+            name = (e.get("assemblyName") or a.get("assemblyName") or "").strip()
+            status = "listing_only" if not full else ("full" if used == acc else "unversioned_metadata")
             doi = re.sub(r"^https?://(dx\.)?doi\.org/", "", (a.get("publicationLink") or "").strip())
             rows.append({
                 "accession": acc,
@@ -137,7 +140,7 @@ def main() -> list[dict]:
                 "submitter_organization": a.get("submitterOrganization") or "",
                 "publication": a.get("publication") or "",
                 "publication_doi": doi if doi.startswith("10.") else "",
-                "metadata_status": "full" if full else "listing_only",
+                "metadata_status": status,
                 "genome_fasta_url": https(a.get("ftpPathDna")),
                 "gff3_url": https(a.get("ftpPathGff")),
                 "protein_fasta_url": https(a.get("ftpPathProtein")),
@@ -154,7 +157,7 @@ def main() -> list[dict]:
     rows.sort(key=lambda r: (r["species"], r["assembly_name"], r["accession"]))
     write_tsv(DATA / "assemblies" / "gwh_assemblies.tsv", rows, COLUMNS)
     log.info("GWH: %d assemblies (%d with full metadata); root taxon %s", len(rows),
-             sum(r["metadata_status"] == "full" for r in rows), root_taxid)
+             sum(r["metadata_status"] != "listing_only" for r in rows), root_taxid)
     return rows
 
 
