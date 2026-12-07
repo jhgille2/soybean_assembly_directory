@@ -19,6 +19,7 @@ X for these lines?" without querying NCBI/ENA yourself.
 |---|---|---|
 | Which genome assemblies exist and where are the FASTA/GFF files? | `data/assemblies/assemblies.tsv` | `assembly_id`, `species`, `line_name`, `pi_number`, `genome_fasta_url`, `gff3_url` |
 | Full NCBI assembly metadata (stats, BioSample attributes) | `data/assemblies/ncbi_assemblies.tsv` | `accession` |
+| China Genome Warehouse (GWH) assemblies | `data/assemblies/gwh_assemblies.tsv` | `accession`, `metadata_status` |
 | LegumeInfo/SoyBase Data Store collections (genomes, annotations, diversity VCFs, markers, QTL, ...) | `data/lis/lis_datasets.tsv` | `identifier`, `collection_type`, `collection_url` |
 | DNA sequencing runs (WGS resequencing, Hi-C, GBS, long reads) | `data/runs/genomic_runs.tsv` | `run_accession`, `bioproject`, `biosample`, `line_name`, `pi_number`, `fastq_urls` |
 | RNA sequencing runs | `data/runs/transcriptomic_runs.tsv` | same as above |
@@ -40,7 +41,7 @@ X for these lines?" without querying NCBI/ENA yourself.
 
 - `fastq_urls`: ENA FASTQ over HTTPS (paired-end runs have `_1` and `_2` files, sometimes an extra unpaired file). MD5s in `fastq_md5`, same order. Works with `wget`/`curl`/`aria2c`.
 - `sra_normalized_url`: NCBI SRA file on AWS Open Data (`s3://sra-pub-run-odp/sra/<run>/<run>`); convert with `fasterq-dump`. Use when `fastq_urls` is empty.
-- `genome_fasta_url`, `gff3_url`, `protein_fasta_url`: direct gzipped files (NCBI FTP over HTTPS or data.legumeinfo.org).
+- `genome_fasta_url`, `gff3_url`, `protein_fasta_url`: direct gzipped files (NCBI FTP over HTTPS, data.legumeinfo.org or download.cncb.ac.cn).
 - `ncbi_assemblies.datasets_download_url`: NCBI Datasets zip with genome, GFF3, proteins and CDS.
 
 ## Command-line helper
@@ -68,7 +69,7 @@ Without the CLI, plain `grep`/`awk`/pandas on the TSVs works: e.g.
 ## Caveats to tell users
 
 - Line names and PI numbers are parsed from submitter metadata; spelling varies and some samples are mislabelled. `lines.tsv` is a heuristic grouping.
-- Assemblies only in China's Genome Warehouse (GWH) or Phytozome appear only if LegumeInfo/SoyBase mirrors them (`source = LIS`). Phytozome-only data needs a JGI login and is not listed.
+- GWH assemblies come from the GWH API for the species ids in `config/sources.yaml` (`source = GWH`); the same genome may also appear as an LIS mirror. Phytozome-only data needs a JGI login and is not listed.
 - NCBI GenBank (`GCA_`) and RefSeq (`GCF_`) copies of one assembly are separate rows (`paired_accession`). Filter `assembly_status=current` to drop replaced versions.
 - Data refresh weekly (see `.github/workflows/refresh.yml`); `data/catalog.json` has the date.
 
@@ -76,4 +77,4 @@ Without the CLI, plain `grep`/`awk`/pandas on the TSVs works: e.g.
 
 - What gets fetched: `config/sources.yaml`. New subsets: `config/collections.yaml`. Name synonyms: `config/line_aliases.yaml`.
 - New columns must be documented in `schema/tables.yaml` (`scripts/validate.py` fails otherwise).
-- Full refresh locally: `pip install -r requirements.txt && python scripts/refresh.py` (about 10–20 minutes; needs access to api.ncbi.nlm.nih.gov, www.ebi.ac.uk and data.legumeinfo.org).
+- Full refresh locally: `pip install -r requirements.txt && python scripts/refresh.py` (about 10–20 minutes; needs access to api.ncbi.nlm.nih.gov, www.ebi.ac.uk, data.legumeinfo.org and ngdc.cncb.ac.cn).

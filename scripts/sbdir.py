@@ -43,6 +43,7 @@ csv.field_size_limit(min(sys.maxsize, 2**31 - 1))
 TABLES = {
     "assemblies": DATA / "assemblies" / "assemblies.tsv",
     "ncbi_assemblies": DATA / "assemblies" / "ncbi_assemblies.tsv",
+    "gwh_assemblies": DATA / "assemblies" / "gwh_assemblies.tsv",
     "lis_datasets": DATA / "lis" / "lis_datasets.tsv",
     "genomic_runs": DATA / "runs" / "genomic_runs.tsv",
     "transcriptomic_runs": DATA / "runs" / "transcriptomic_runs.tsv",
@@ -55,13 +56,14 @@ TABLES = {
 URL_COLUMNS = {
     "assemblies": ["genome_fasta_url", "gff3_url", "protein_fasta_url"],
     "ncbi_assemblies": ["genome_fasta_url", "gff3_url", "protein_fasta_url"],
+    "gwh_assemblies": ["genome_fasta_url", "gff3_url", "protein_fasta_url", "cds_fasta_url"],
     "lis_datasets": ["genome_fasta_url", "gff3_url", "protein_fasta_url", "cds_fasta_url", "vcf_urls"],
     "genomic_runs": ["fastq_urls"],
     "transcriptomic_runs": ["fastq_urls"],
     "other_runs": ["fastq_urls"],
 }
 ID_COLUMN = {
-    "assemblies": "assembly_id", "ncbi_assemblies": "accession", "lis_datasets": "identifier",
+    "assemblies": "assembly_id", "ncbi_assemblies": "accession", "gwh_assemblies": "accession", "lis_datasets": "identifier",
     "genomic_runs": "run_accession", "transcriptomic_runs": "run_accession", "other_runs": "run_accession",
     "bioprojects": "bioproject", "lines": "line_key",
 }

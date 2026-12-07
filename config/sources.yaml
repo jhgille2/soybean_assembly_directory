@@ -37,3 +37,14 @@ lis_datastore:
   base_url: https://data.legumeinfo.org
   genus_path: /Glycine/
   request_delay_seconds: 0.1
+
+gwh_assemblies:
+  enabled: true
+  # China National Genome Warehouse (NGDC/CNCB) public API, no login.
+  # The API has no taxon search; each GWH "genome" id groups one species' assemblies.
+  # Check https://ngdc.cncb.ac.cn/gwh/api/public/genome/<id> and add ids for new Glycine species here.
+  api_base: https://ngdc.cncb.ac.cn/gwh/api/public
+  genome_ids:
+    - 43    # Glycine max (Liu 2020 pangenome, ZH13-T2T, Chihei23_T2T, YJ21, ...)
+    - 250   # Glycine soja (SoyW01-03, SoyW02 T2T, ...)
+  request_delay_seconds: 0.5

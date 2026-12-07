@@ -12,11 +12,12 @@ tables:
       and the LegumeInfo/SoyBase Data Store (LIS). Start here to find genome FASTA/GFF download links.
       LIS rows include assemblies that exist only in China's Genome Warehouse (GWH), e.g. the 2020
       wild+cultivated pangenome. The same assembly can appear once from NCBI and once from LIS
-      (linked through ncbi_accession).
+      (linked through ncbi_accession). GWH rows come straight from China's Genome Warehouse API
+      (see gwh_assemblies) and can duplicate LIS mirrors of the same genome.
     min_rows: 50
     columns:
       assembly_id: "Primary key. NCBI accession (GCA_/GCF_) or 'LIS:<LIS collection identifier>'."
-      source: "NCBI or LIS."
+      source: "NCBI, LIS or GWH."
       species: "Binomial, e.g. 'Glycine max', 'Glycine soja', 'Glycine tomentella'."
       line_name: "Cultivar / accession / strain name as given by the source."
       line_key: "Normalised line identifier used to join to data/lines/lines.tsv (PI numbers -> 'PI548362'; names upper-cased without punctuation; aliases from config/line_aliases.yaml)."
@@ -41,6 +42,35 @@ tables:
       gff3_url: "Direct HTTPS link to the gzipped gene-model GFF3 (NCBI annotation, or the latest LIS annotation for this genome)."
       protein_fasta_url: "Direct HTTPS link to the gzipped protein FASTA."
       info_url: "Landing page for the assembly (NCBI Datasets page or LIS directory)."
+
+  gwh_assemblies:
+    path: data/assemblies/gwh_assemblies.tsv
+    description: >
+      Glycine assemblies in China's National Genome Warehouse (GWH, NGDC/CNCB), read from the public
+      GWH API (one GWH "genome" id per species, listed in config/sources.yaml). Latest version of each
+      accession only. Many of these exist only in GWH, not in INSDC.
+    min_rows: 0
+    columns:
+      accession: "Primary key. GWH assembly accession (GWHxxxx00000000, with .N version when GWH lists one)."
+      assembly_name: "Submitter's assembly name, e.g. ZH13-T2T, SoyC01_asm."
+      species: "Organism from GWH."
+      tax_id: "NCBI taxonomy id from GWH."
+      line_name: "Cultivar/strain/ecotype from the GWH BioSample (empty when the API gave no metadata)."
+      pi_number: "Parsed USDA PI number, if any."
+      assembly_level: "Contig, Scaffold or Chromosome (GWH)."
+      release_date: "GWH release date (YYYY-MM-DD)."
+      bioproject: "BioProject (PRJCA... in NGDC, or INSDC)."
+      biosample: "BioSample (SAMC... in NGDC)."
+      submitter_organization: "Submitting organisation."
+      publication: "Citation text given by GWH."
+      publication_doi: "DOI from GWH publicationLink."
+      metadata_status: "full = assembly API returned metadata and file paths; listing_only = only listed under the species, API returned nothing (open gwh_url to download)."
+      genome_fasta_url: "Genome FASTA (download.cncb.ac.cn)."
+      gff3_url: "Annotation GFF (if annotated)."
+      protein_fasta_url: "Protein FASTA (if annotated)."
+      cds_fasta_url: "CDS FASTA (if annotated)."
+      gwh_url: "GWH assembly web page."
+      gwh_genome_id: "GWH genome (species) id the assembly was listed under."
 
   ncbi_assemblies:
     path: data/assemblies/ncbi_assemblies.tsv
