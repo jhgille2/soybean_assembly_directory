@@ -1,7 +1,7 @@
 {
   "name": "soybean_assembly_directory",
   "description": "Directory of Glycine (soybean and relatives) genome assemblies and sequencing runs with download URLs.",
-  "generated": "2026-12-07",
+  "generated": "2026-12-14",
   "schema": "schema/tables.yaml",
   "collections": "config/collections.yaml",
   "sources": {
@@ -185,7 +185,7 @@
     },
     "genomic_runs": {
       "path": "data/runs/genomic_runs.tsv",
-      "rows": 25512,
+      "rows": 25517,
       "primary_key": "run_accession",
       "url_columns": [
         "fastq_urls"
@@ -368,7 +368,7 @@
     },
     "bioprojects": {
       "path": "data/projects/bioprojects.tsv",
-      "rows": 1808,
+      "rows": 1809,
       "primary_key": "bioproject",
       "url_columns": [],
       "description": "One row per BioProject with Glycine runs or assemblies, sorted by number of WGS samples (largest resequencing panels first). Use it to find whole collections of lines, then pull their runs with `sbdir.py manifest genomic_runs bioproject=<PRJ>`.\n",

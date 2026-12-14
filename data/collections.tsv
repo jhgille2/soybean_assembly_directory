@@ -6,7 +6,7 @@ perennial_glycine_assemblies	assemblies	9	Assemblies of perennial Glycine specie
 lis_soybase_genomes	assemblies	67	Genome assemblies on the LegumeInfo/SoyBase Data Store (includes GWH-only pangenome assemblies)
 lis_annotations	lis_datasets	67	Gene model annotation sets on the LegumeInfo/SoyBase Data Store
 lis_diversity	lis_datasets	27	Diversity (variant / resequencing) collections on the LegumeInfo/SoyBase Data Store
-gmax_wgs_illumina	genomic_runs	11761	Glycine max whole-genome short-read (Illumina) resequencing runs
+gmax_wgs_illumina	genomic_runs	11766	Glycine max whole-genome short-read (Illumina) resequencing runs
 gsoja_wgs_illumina	genomic_runs	1354	Glycine soja whole-genome short-read (Illumina) resequencing runs
 long_read_genomic	genomic_runs	566	PacBio and Oxford Nanopore genomic runs (assembly-grade long reads)
 hic_runs	genomic_runs	21	Hi-C runs (scaffolding data)
