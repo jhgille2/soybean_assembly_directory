@@ -1,7 +1,7 @@
 {
   "name": "soybean_assembly_directory",
   "description": "Directory of Glycine (soybean and relatives) genome assemblies and sequencing runs with download URLs.",
-  "generated": "2026-12-14",
+  "generated": "2026-12-21",
   "schema": "schema/tables.yaml",
   "collections": "config/collections.yaml",
   "sources": {
@@ -14,7 +14,7 @@
   "tables": {
     "assemblies": {
       "path": "data/assemblies/assemblies.tsv",
-      "rows": 177,
+      "rows": 180,
       "primary_key": "assembly_id",
       "url_columns": [
         "genome_fasta_url",
@@ -108,7 +108,7 @@
     },
     "gwh_assemblies": {
       "path": "data/assemblies/gwh_assemblies.tsv",
-      "rows": 42,
+      "rows": 45,
       "primary_key": "accession",
       "url_columns": [
         "genome_fasta_url",
@@ -246,7 +246,7 @@
     },
     "transcriptomic_runs": {
       "path": "data/runs/transcriptomic_runs.tsv",
-      "rows": 21516,
+      "rows": 21609,
       "primary_key": "run_accession",
       "url_columns": [
         "fastq_urls"
@@ -368,7 +368,7 @@
     },
     "bioprojects": {
       "path": "data/projects/bioprojects.tsv",
-      "rows": 1809,
+      "rows": 1812,
       "primary_key": "bioproject",
       "url_columns": [],
       "description": "One row per BioProject with Glycine runs or assemblies, sorted by number of WGS samples (largest resequencing panels first). Use it to find whole collections of lines, then pull their runs with `sbdir.py manifest genomic_runs bioproject=<PRJ>`.\n",
@@ -399,7 +399,7 @@
     },
     "lines": {
       "path": "data/lines/lines.tsv",
-      "rows": 14553,
+      "rows": 14556,
       "primary_key": "line_key",
       "url_columns": [],
       "description": "One row per germplasm line (cultivar, landrace, wild accession, PI), grouping assemblies and runs across sources. HEURISTIC: grouping uses PI numbers when present, otherwise normalised names from explicit germplasm fields; spelling variants of the same line may remain separate (extend config/line_aliases.yaml) and distinct lines sharing a name may be merged. Verify before relying on it.\n",
