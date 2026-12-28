@@ -9,7 +9,7 @@ from __future__ import annotations
 import html
 import re
 import time
-from urllib.parse import urljoin
+from urllib.parse import quote, unquote, urljoin
 
 import requests
 import yaml
@@ -34,15 +34,16 @@ def parse_listing(text: str, url: str) -> list[str]:
 
     Does not depend on the page's markup: the server has used both h5ai and
     plain Apache "Index of" pages. Keeping only direct children drops the parent
-    link, column-sort links, icons and branding.
+    link, column-sort links, icons and branding. Percent-encoding is normalised so
+    URLs stay the same whichever server software wrote the page.
     """
     base = url.rstrip("/") + "/"
     out = set()
     for href in HREF_RE.findall(text):
         full = urljoin(base, html.unescape(href))
         child = full[len(base):] if full.startswith(base) else ""
-        if child and not re.search(r"[?#]|/.", child):
-            out.add(full)
+        if child and not re.search(r"[?#]|/.", child) and not child.startswith("_h5ai"):
+            out.add(base + quote(unquote(child), safe="/"))
     return sorted(out, key=lambda u: (u.lower(), u))
 
 
@@ -98,7 +99,8 @@ def parse_collection(sess, ctype: str, species_dir: str, coll_url: str, delay: f
     per_line = ctype in ("genomes", "annotations")
     ref = re.match(r"^(.+?\.gnm\d+)", name)
     return {
-        "identifier": meta.get("identifier") or name,
+        # The directory name, not the README's identifier, which is sometimes copied from another collection.
+        "identifier": unquote(name),
         "collection_type": ctype,
         "species": sci,
         "species_dir": species_dir,
@@ -136,6 +138,7 @@ def main() -> list[dict]:
     sess = session()
     genus_url = base + cfg["genus_path"]
     rows = []
+    seen: dict[str, str] = {}
     for sp_url in list_dir(sess, genus_url):
         if not sp_url.endswith("/"):
             continue
@@ -151,6 +154,11 @@ def main() -> list[dict]:
             for coll_url in list_dir(sess, type_url):
                 if not coll_url.endswith("/"):
                     continue
+                name = coll_url.rstrip("/").rsplit("/", 1)[-1]
+                if name in seen:  # some collections are listed under two types
+                    log.info("LIS: %s is already listed at %s", coll_url, seen[name])
+                    continue
+                seen[name] = coll_url
                 try:
                     rows.append(parse_collection(sess, ctype, species_dir, coll_url, delay))
                 except Exception as e:
