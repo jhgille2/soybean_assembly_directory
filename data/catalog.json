@@ -142,7 +142,7 @@
     },
     "lis_datasets": {
       "path": "data/lis/lis_datasets.tsv",
-      "rows": 594,
+      "rows": 597,
       "primary_key": "identifier",
       "url_columns": [
         "genome_fasta_url",
