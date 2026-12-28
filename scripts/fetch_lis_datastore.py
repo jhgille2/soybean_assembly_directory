@@ -9,8 +9,9 @@ from __future__ import annotations
 import html
 import re
 import time
-from urllib.parse import urljoin
+from urllib.parse import quote, unquote, urljoin
 
+import requests
 import yaml
 
 from common import CONFIG, DATA, extract_pi, http, load_yaml, log, session, write_tsv
@@ -25,18 +26,29 @@ COLUMNS = [
 ]
 
 SKIP_TYPES = {"about_this_collection"}
-LINK_RE = re.compile(r'<td class="fb-n"><a href="([^"]+)">')
+HREF_RE = re.compile(r"""<a\s[^>]*?href\s*=\s*["']([^"']+)["']""", re.I)
+
+
+def parse_listing(text: str, url: str) -> list[str]:
+    """URLs of the direct children linked from a directory listing page.
+
+    Does not depend on the page's markup: the server has used both h5ai and
+    plain Apache "Index of" pages. Keeping only direct children drops the parent
+    link, column-sort links, icons and branding. Percent-encoding is normalised so
+    URLs stay the same whichever server software wrote the page.
+    """
+    base = url.rstrip("/") + "/"
+    out = set()
+    for href in HREF_RE.findall(text):
+        full = urljoin(base, html.unescape(href))
+        child = full[len(base):] if full.startswith(base) else ""
+        if child and not re.search(r"[?#]|/.", child) and not child.startswith("_h5ai"):
+            out.add(base + quote(unquote(child), safe="/"))
+    return sorted(out, key=lambda u: (u.lower(), u))
 
 
 def list_dir(sess, url: str) -> list[str]:
-    r = http(sess, "GET", url, timeout=120)
-    out = []
-    for href in LINK_RE.findall(r.text):
-        href = html.unescape(href)
-        if href in ("..", "../") or href.startswith("?"):
-            continue
-        out.append(urljoin(url, href))
-    return out
+    return parse_listing(http(sess, "GET", url, timeout=120).text, url)
 
 
 def pick(files: list[str], *patterns: str) -> str:
@@ -60,6 +72,15 @@ def parse_collection(sess, ctype: str, species_dir: str, coll_url: str, delay: f
     files = list_dir(sess, coll_url)
     time.sleep(delay)
     readme_url = pick(files, r"^README\..*\.ya?ml$")
+    if not readme_url:
+        # Apache listings can hide README* files; the name follows a fixed convention.
+        guess = urljoin(coll_url, f"README.{name}.yml")
+        try:
+            http(sess, "GET", guess, timeout=120)
+            readme_url = guess
+            files = sorted(files + [guess], key=lambda u: (u.lower(), u))
+        except requests.HTTPError as e:
+            log.warning("LIS: no README for %s: %s", coll_url, e)
     meta: dict = {}
     if readme_url:
         try:
@@ -78,7 +99,8 @@ def parse_collection(sess, ctype: str, species_dir: str, coll_url: str, delay: f
     per_line = ctype in ("genomes", "annotations")
     ref = re.match(r"^(.+?\.gnm\d+)", name)
     return {
-        "identifier": meta.get("identifier") or name,
+        # The directory name, not the README's identifier, which is sometimes copied from another collection.
+        "identifier": unquote(name),
         "collection_type": ctype,
         "species": sci,
         "species_dir": species_dir,
@@ -116,6 +138,7 @@ def main() -> list[dict]:
     sess = session()
     genus_url = base + cfg["genus_path"]
     rows = []
+    seen: dict[str, str] = {}
     for sp_url in list_dir(sess, genus_url):
         if not sp_url.endswith("/"):
             continue
@@ -131,6 +154,11 @@ def main() -> list[dict]:
             for coll_url in list_dir(sess, type_url):
                 if not coll_url.endswith("/"):
                     continue
+                name = coll_url.rstrip("/").rsplit("/", 1)[-1]
+                if name in seen:  # some collections are listed under two types
+                    log.info("LIS: %s is already listed at %s", coll_url, seen[name])
+                    continue
+                seen[name] = coll_url
                 try:
                     rows.append(parse_collection(sess, ctype, species_dir, coll_url, delay))
                 except Exception as e:
@@ -138,7 +166,12 @@ def main() -> list[dict]:
             log.info("LIS: %s/%s done (%d collections so far)", species_dir, ctype, len(rows))
     rows.sort(key=lambda r: (r["species"], r["collection_type"], r["identifier"]))
     if not rows:
-        raise SystemExit("LIS crawl found nothing; refusing to overwrite the existing table")
+        raise SystemExit(f"LIS crawl found nothing at {genus_url} (listing page format changed?); "
+                         "refusing to overwrite the existing table")
+    n_meta = sum(bool(r["synopsis"]) for r in rows)
+    if n_meta < len(rows) / 2:
+        raise SystemExit(f"LIS crawl got README metadata for only {n_meta} of {len(rows)} collections; "
+                         "refusing to overwrite the existing table")
     write_tsv(DATA / "lis" / "lis_datasets.tsv", rows, COLUMNS)
     return rows
 
